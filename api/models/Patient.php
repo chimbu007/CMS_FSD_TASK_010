@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . "/../helpers/AESHelper.php";
+
 class Patient
 {
     private $conn;
@@ -24,6 +26,9 @@ class Patient
                 }
                 if (isset($row['age'])) {
                     $row['age'] = (int)$row['age'];
+                }
+                if (isset($row['phone'])) {
+                    $row['phone'] = AESHelper::decryptData($row['phone']);
                 }
                 $patients[] = $row;
             }
@@ -56,6 +61,9 @@ class Patient
             if (isset($patient['age'])) {
                 $patient['age'] = (int)$patient['age'];
             }
+            if (isset($patient['phone'])) {
+                $patient['phone'] = AESHelper::decryptData($patient['phone']);
+            }
             return $patient;
         }
 
@@ -73,13 +81,14 @@ class Patient
         }
 
         $age = (int)$data['age'];
+        $encryptedPhone = AESHelper::encryptData($data['phone']);
 
         $stmt->bind_param(
             "siss",
             $data['name'],
             $age,
             $data['gender'],
-            $data['phone']
+            $encryptedPhone
         );
 
         if ($stmt->execute()) {
@@ -101,13 +110,14 @@ class Patient
 
         $age = (int)$data['age'];
         $id = (int)$id;
+        $encryptedPhone = AESHelper::encryptData($data['phone']);
 
         $stmt->bind_param(
             "sissi",
             $data['name'],
             $age,
             $data['gender'],
-            $data['phone'],
+            $encryptedPhone,
             $id
         );
 

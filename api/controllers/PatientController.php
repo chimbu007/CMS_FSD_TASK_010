@@ -2,6 +2,7 @@
 
 require_once __DIR__ . "/../models/Patient.php";
 require_once __DIR__ . "/../helpers/Response.php";
+require_once __DIR__ . "/../middlewares/CsrfMiddleware.php";
 
 class PatientController
 {
@@ -39,6 +40,17 @@ class PatientController
                     405
                 );
         }
+    }
+
+    public function getCsrfToken()
+    {
+        $token = CsrfMiddleware::getToken();
+        Response::json(
+            true,
+            "CSRF token generated successfully",
+            ["csrf_token" => $token],
+            200
+        );
     }
 
     private function get($id)

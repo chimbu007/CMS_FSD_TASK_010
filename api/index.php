@@ -1,9 +1,13 @@
 <?php
 
+require_once __DIR__ . "/config/env.php";
 require_once __DIR__ . "/middlewares/JsonMiddleware.php";
+require_once __DIR__ . "/middlewares/CsrfMiddleware.php";
 require_once __DIR__ . "/config/database.php";
 require_once __DIR__ . "/helpers/Response.php";
 require_once __DIR__ . "/controllers/PatientController.php";
+
+CsrfMiddleware::init();
 
 $request = $_GET['request'] ?? '';
 
@@ -33,6 +37,12 @@ if ($resource === 'index.php') {
     $id = (isset($parts[2]) && $parts[2] !== '') ? $parts[2] : null;
 }
 
+$controller = new PatientController($conn);
+
+if ($resource === 'csrf-token') {
+    $controller->getCsrfToken();
+}
+
 if ($resource !== 'patients') {
     Response::json(
         false,
@@ -51,7 +61,7 @@ if ($id !== null && !is_numeric($id)) {
     );
 }
 
-$controller = new PatientController($conn);
+CsrfMiddleware::verify();
 
 $controller->handle(
     $_SERVER['REQUEST_METHOD'] ?? 'GET',

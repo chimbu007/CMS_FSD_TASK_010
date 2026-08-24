@@ -6,11 +6,22 @@ class Response
     {
         http_response_code($httpCode);
 
-        echo json_encode([
+        $csrfToken = isset($_SESSION['csrf_token']) ? $_SESSION['csrf_token'] : null;
+        if ($csrfToken) {
+            header("X-CSRF-Token: " . $csrfToken);
+        }
+
+        $payload = [
             "status" => $status,
             "message" => $message,
             "data" => $data
-        ]);
+        ];
+
+        if ($csrfToken) {
+            $payload["csrf_token"] = $csrfToken;
+        }
+
+        echo json_encode($payload);
 
         exit;
     }
